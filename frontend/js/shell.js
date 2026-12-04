@@ -41,29 +41,20 @@ function createIcon(iconKey) {
 
 function createLink(navItem, isActive, forSheet) {
   const a = document.createElement('a');
-  a.className = 'sh-link';
-  if (forSheet) {
-    a.className = 'sh-sheet__item';
-  }
+  a.className = forSheet ? 'sh-sheet__item' : 'sh-link';
   a.href = navItem.href;
   a.appendChild(createIcon(navItem.icon));
 
   const text = document.createElement('span');
-  text.className = forSheet ? '' : 'sh-link__text';
+  if (!forSheet) {
+    text.className = 'sh-link__text';
+  }
   text.textContent = navItem.label;
   a.appendChild(text);
 
-  if (navItem.badge && !forSheet) {
+  if (navItem.badge) {
     const badge = document.createElement('span');
-    badge.id = 'inbox-badge';
-    badge.className = 'sh-badge';
-    badge.hidden = true;
-    badge.textContent = '0';
-    a.appendChild(badge);
-  }
-  if (navItem.badge && forSheet) {
-    const badge = document.createElement('span');
-    badge.id = 'inbox-badge-menu';
+    badge.id = forSheet ? 'inbox-badge-menu' : 'inbox-badge';
     badge.className = 'sh-badge';
     badge.hidden = true;
     badge.textContent = '0';
@@ -83,7 +74,7 @@ function createLink(navItem, isActive, forSheet) {
   return a;
 }
 
-function createSidebar() {
+function createSidebar(activeKey) {
   const aside = document.createElement('aside');
   aside.className = 'sh-side';
 
@@ -101,9 +92,6 @@ function createSidebar() {
   const nav = document.createElement('nav');
   nav.className = 'sh-nav';
   nav.setAttribute('aria-label', 'Admin sections');
-
-  const activeKey = getActiveKey();
-
   for (const item of NAV) {
     nav.appendChild(createLink(item, item.key === activeKey, false));
   }
@@ -152,7 +140,9 @@ function createTabBar(activeKey) {
   nav.setAttribute('aria-label', 'Primary');
 
   for (const item of NAV) {
-    if (!item.primary) continue;
+    if (!item.primary) {
+      continue;
+    }
     const a = document.createElement('a');
     a.className = 'sh-tab';
     a.href = item.href;
@@ -190,14 +180,12 @@ function createTabBar(activeKey) {
   return nav;
 }
 
-function createSheet() {
+function createSheet(activeKey) {
   const sheet = document.createElement('nav');
   sheet.id = 'menu-panel';
   sheet.className = 'sh-sheet';
   sheet.hidden = true;
   sheet.setAttribute('aria-label', 'All sections');
-
-  const activeKey = getActiveKey();
 
   for (const item of NAV) {
     sheet.appendChild(createLink(item, item.key === activeKey, true));
@@ -215,96 +203,80 @@ function createSheet() {
   return sheet;
 }
 
-function setRoleLabel(roleElement) {
+function syncRoleLabels() {
   const profile = window.profileData || {};
+  let label = 'Student';
   if (profile.is_owner) {
-    roleElement.textContent = 'Owner';
+    label = 'Owner';
   } else if (getRole() === 'super_admin') {
-    roleElement.textContent = 'Super admin';
+    label = 'Super admin';
   } else if (getRole() === 'admin') {
-    roleElement.textContent = 'Admin';
-  } else {
-    roleElement.textContent = 'Student';
+    label = 'Admin';
   }
-  roleElement.setAttribute('aria-label', 'Your role');
+  for (const node of document.querySelectorAll('span.sh-role')) {
+    node.textContent = label;
+    node.setAttribute('aria-label', 'Your role');
+  }
 }
 
 function mountFrame() {
   if (document.body.classList.contains('sh')) {
     return;
   }
+
   const main = document.querySelector('main');
-  if (main) {
-    main.classList.add('sh-main');
-    if (!document.querySelector('.sh-body')) {
-      const body = document.createElement('div');
-      body.className = 'sh-body';
-      document.body.insertBefore(body, main);
-    }
-    const body = document.querySelector('.sh-body');
-    if (body && !body.contains(main)) {
-      body.appendChild(main);
-    }
-    const existingHeader = document.querySelector('header.plate-nav');
-    if (existingHeader) {
-      existingHeader.remove();
-    }
-    document.body.classList.add('sh');
-    const sidebar = createSidebar();
-    const app = document.querySelector('.sh-app');
-    if (!app) {
-      const app = document.createElement('div');
-      app.className = 'sh-app';
-      document.body.insertBefore(app, document.body.firstChild);
-    }
-    document.querySelector('.sh-app').append(createSidebar(), document.querySelector('.sh-body') || (function() {
-      const body = document.createElement('div');
-      body.className = 'sh-body';
-      return body;
-    })());
-    const topBar = createTopBar(getActiveKey());
-    document.querySelector('.sh-body').appendChild(topBar);
-    const tabBar = createTabBar(getActiveKey());
-    document.querySelector('.sh-app').appendChild(tabBar);
-    const sheet = (function() {
-      const s = document.createElement('nav');
-      s.id = 'menu-panel';
-      s.className = 'sh-sheet';
-      s.hidden = true;
-      s.setAttribute('aria-label', 'All sections');
-      return s;
-    })();
-    document.querySelector('.sh-app').appendChild(sheet);
-    revealSuperAdminControls();
-    revealOwnerControls();
-    const sidebarRole = document.querySelector('.sh-side .sh-role');
-    const topRole = document.querySelector('.sh-top .sh-role');
-    if (sidebarRole) setRoleLabel(sidebarRole);
-    if (topRole) setRoleLabel(topRole);
-    if (window.profileReady) {
-      window.profileReady.then(() => {
-        revealSuperAdminControls();
-        revealOwnerControls();
-        const sidebarRole = document.querySelector('.sh-side .sh-role');
-        const topRole = document.querySelector('.sh-top .sh-role');
-        if (sidebarRole) setRoleLabel(sidebarRole);
-        if (topRole) setRoleLabel(topRole);
-      });
+  if (!main) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mountFrame, { once: true });
     }
     return;
   }
-  if (!main) {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', mountFrame);
-    } else {
-      mountFrame();
-    }
-    return;
+
+  main.classList.add('sh-main');
+
+  const existingHeader = document.querySelector('header.plate-nav');
+  if (existingHeader) {
+    existingHeader.remove();
+  }
+
+  const body = document.createElement('div');
+  body.className = 'sh-body';
+  main.parentNode.insertBefore(body, main);
+  body.appendChild(main);
+
+  const activeKey = getActiveKey();
+  const app = document.createElement('div');
+  app.className = 'sh-app';
+  document.body.insertBefore(app, document.body.firstChild);
+
+  const sidebar = createSidebar(activeKey);
+  const topBar = createTopBar(activeKey);
+  const tabBar = createTabBar(activeKey);
+  const sheet = createSheet(activeKey);
+
+  body.insertBefore(topBar, body.firstChild);
+  app.append(sidebar, body, tabBar, sheet);
+  document.body.classList.add('sh');
+
+  revealSuperAdminControls();
+  revealOwnerControls();
+  syncRoleLabels();
+
+  if (window.profileReady) {
+    window.profileReady.then(() => {
+      revealSuperAdminControls();
+      revealOwnerControls();
+      syncRoleLabels();
+      const alerts = sidebar.querySelector('.sh-alerts');
+      if (alerts && typeof buildAlertsControl === 'function') {
+        alerts.appendChild(buildAlertsControl('plate'));
+      }
+    });
   }
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', mountFrame);
+  document.addEventListener('DOMContentLoaded', mountFrame, { once: true });
 } else {
   mountFrame();
 }
