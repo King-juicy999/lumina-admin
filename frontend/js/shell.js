@@ -46,9 +46,7 @@ function createLink(navItem, isActive, forSheet) {
   a.appendChild(createIcon(navItem.icon));
 
   const text = document.createElement('span');
-  if (!forSheet) {
-    text.className = 'sh-link__text';
-  }
+  text.className = forSheet ? '' : 'sh-link__text';
   text.textContent = navItem.label;
   a.appendChild(text);
 
@@ -74,7 +72,7 @@ function createLink(navItem, isActive, forSheet) {
   return a;
 }
 
-function createSidebar(activeKey) {
+function createSidebar() {
   const aside = document.createElement('aside');
   aside.className = 'sh-side';
 
@@ -92,6 +90,9 @@ function createSidebar(activeKey) {
   const nav = document.createElement('nav');
   nav.className = 'sh-nav';
   nav.setAttribute('aria-label', 'Admin sections');
+
+  const activeKey = getActiveKey();
+
   for (const item of NAV) {
     nav.appendChild(createLink(item, item.key === activeKey, false));
   }
@@ -118,12 +119,13 @@ function createSidebar(activeKey) {
   return aside;
 }
 
-function createTopBar(activeKey) {
+function createTopBar() {
   const header = document.createElement('header');
   header.className = 'sh-top';
 
   const crumb = document.createElement('span');
   crumb.className = 'sh-top__crumb';
+  const activeKey = getActiveKey();
   const activeItem = NAV.find(n => n.key === activeKey);
   crumb.textContent = activeItem ? activeItem.label : 'Overview';
 
@@ -134,15 +136,15 @@ function createTopBar(activeKey) {
   return header;
 }
 
-function createTabBar(activeKey) {
+function createTabBar() {
   const nav = document.createElement('nav');
   nav.className = 'sh-tabs';
   nav.setAttribute('aria-label', 'Primary');
 
+  const activeKey = getActiveKey();
+
   for (const item of NAV) {
-    if (!item.primary) {
-      continue;
-    }
+    if (!item.primary) continue;
     const a = document.createElement('a');
     a.className = 'sh-tab';
     a.href = item.href;
@@ -180,99 +182,116 @@ function createTabBar(activeKey) {
   return nav;
 }
 
-function createSheet(activeKey) {
+function createSheet() {
   const sheet = document.createElement('nav');
   sheet.id = 'menu-panel';
   sheet.className = 'sh-sheet';
   sheet.hidden = true;
   sheet.setAttribute('aria-label', 'All sections');
 
+  const activeKey = getActiveKey();
+
   for (const item of NAV) {
     sheet.appendChild(createLink(item, item.key === activeKey, true));
   }
 
-  const logout = document.createElement('div');
-  logout.className = 'menu-logout';
+  const menuLogout = document.createElement('div');
+  menuLogout.className = 'menu-logout';
   const logoutBtn = document.createElement('button');
   logoutBtn.id = 'logout-btn-menu';
   logoutBtn.type = 'button';
   logoutBtn.textContent = 'Sign out';
-  logout.appendChild(logoutBtn);
-  sheet.appendChild(logout);
+  logoutBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.endSession?.();
+  });
+  menuLogout.appendChild(logoutBtn);
+  sheet.appendChild(menuLogout);
 
   return sheet;
 }
 
-function syncRoleLabels() {
+function setRoleLabel(roleElement) {
   const profile = window.profileData || {};
-  let label = 'Student';
   if (profile.is_owner) {
-    label = 'Owner';
+    roleElement.textContent = 'Owner';
   } else if (getRole() === 'super_admin') {
-    label = 'Super admin';
+    roleElement.textContent = 'Super admin';
   } else if (getRole() === 'admin') {
-    label = 'Admin';
+    roleElement.textContent = 'Admin';
+  } else {
+    roleElement.textContent = 'Student';
   }
-  for (const node of document.querySelectorAll('span.sh-role')) {
-    node.textContent = label;
-    node.setAttribute('aria-label', 'Your role');
-  }
+  roleElement.setAttribute('aria-label', 'Your role');
 }
 
 function mountFrame() {
   if (document.body.classList.contains('sh')) {
     return;
   }
-
   const main = document.querySelector('main');
   if (!main) {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', mountFrame, { once: true });
+    } else {
+      mountFrame();
     }
     return;
   }
 
   main.classList.add('sh-main');
 
+  if (!document.querySelector('.sh-body')) {
+    const body = document.createElement('div');
+    body.className = 'sh-body';
+    document.body.insertBefore(body, main);
+  }
+  const body = document.querySelector('.sh-body');
+  if (body && !body.contains(main)) {
+    body.appendChild(main);
+  }
+
   const existingHeader = document.querySelector('header.plate-nav');
   if (existingHeader) {
     existingHeader.remove();
   }
 
-  const body = document.createElement('div');
-  body.className = 'sh-body';
-  main.parentNode.insertBefore(body, main);
-  body.appendChild(main);
+  const app = document.querySelector('.sh-app');
+  if (!app) {
+    const appEl = document.createElement('div');
+    appEl.className = 'sh-app';
+    document.body.insertBefore(appEl, document.body.firstChild);
+  }
 
-  const activeKey = getActiveKey();
-  const app = document.createElement('div');
-  app.className = 'sh-app';
-  document.body.insertBefore(app, document.body.firstChild);
-
-  const sidebar = createSidebar(activeKey);
-  const topBar = createTopBar(activeKey);
-  const tabBar = createTabBar(activeKey);
-  const sheet = createSheet(activeKey);
+  const sidebar = createSidebar();
+  const topBar = createTopBar();
+  const tabBar = createTabBar();
+  const sheet = createSheet();
 
   body.insertBefore(topBar, body.firstChild);
-  app.append(sidebar, body, tabBar, sheet);
+  document.querySelector('.sh-app').append(sidebar, body, tabBar, sheet);
+
   document.body.classList.add('sh');
 
   revealSuperAdminControls();
   revealOwnerControls();
-  syncRoleLabels();
+  setRoleLabel(document.querySelector('.sh-side .sh-role'));
+  setRoleLabel(document.querySelector('.sh-top .sh-role'));
 
   if (window.profileReady) {
     window.profileReady.then(() => {
       revealSuperAdminControls();
       revealOwnerControls();
-      syncRoleLabels();
-      const alerts = sidebar.querySelector('.sh-alerts');
-      if (alerts && typeof buildAlertsControl === 'function') {
-        alerts.appendChild(buildAlertsControl('plate'));
-      }
+      const sidebarRole = document.querySelector('.sh-side .sh-role');
+      const topRole = document.querySelector('.sh-top .sh-role');
+      if (sidebarRole) setRoleLabel(sidebarRole);
+      if (topRole) setRoleLabel(topRole);
     });
   }
 }
 
-mountFrame();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', mountFrame);
+} else {
+  mountFrame();
+}
