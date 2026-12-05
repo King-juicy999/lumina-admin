@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Lumina Admin | Offline</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Fragment+Mono&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/install.css" />
+  </head>
+  <body data-page="offline">
+    <main class="admin-main">
+      <section class="login-shell">
+        <div class="login-card">
+          <div class="login-card__head">
+            <h1>Working offline</h1>
+            <span class="stamp stamp--quiet">Connection lost</span>
+          </div>
+          <div class="login-card__body">
+            <p class="login-note">You appear to be offline. Some features may be limited. Save your work locally or reconnect to continue.</p>
+            <div class="login-card__foot">
+              <button type="button" class="plate-btn plate-btn--primary" id="reload-btn">Try again</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="colophon">
+      <div class="container colophon__inner">
+        <p>Private console &middot; not student facing</p>
+      </div>
+    </footer>
+    <script src="js/offline.js"></script>
+  </body>
+</html>
