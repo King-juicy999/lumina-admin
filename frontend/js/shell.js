@@ -262,6 +262,10 @@ function mountFrame() {
   revealOwnerControls();
   syncRoleLabels();
 
+  if (typeof initMenu === 'function') {
+    initMenu();
+  }
+
   if (window.profileReady) {
     window.profileReady.then(() => {
       revealSuperAdminControls();
