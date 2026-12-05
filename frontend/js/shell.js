@@ -275,8 +275,4 @@ function mountFrame() {
   }
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', mountFrame, { once: true });
-} else {
-  mountFrame();
-}
+mountFrame();
