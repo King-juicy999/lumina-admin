@@ -8,21 +8,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Fragment+Mono&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/users.css" />
     <script src="js/guard.js"></script>
   </head>
   <body data-page="users">
 
-    <header class="plate-nav">
+    <header class="plate-nav sh-top" id="sh-top">
       <div class="container plate-nav__inner">
-        <a href="index.html" class="plate-brand">
-          <span class="plate-brand__name">Lumina</span>
-          <span class="plate-brand__tag">Admin Console</span>
+        <a href="index.html" class="plate-brand sh-brand">
+          <span class="sh-brand__name">Lumina</span>
+          <span class="sh-brand__tag">Admin Console</span>
         </a>
-        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="menu-panel">
+        <button type="button" class="menu-toggle sh-tab" id="menu-toggle" aria-expanded="false" aria-controls="menu-panel">
           Menu
-          <span class="menu-dot" id="menu-dot" hidden></span>
+          <span class="menu-dot sh-dot" id="menu-dot" hidden></span>
         </button>
-        <nav class="plate-links" aria-label="Admin sections">
+        <nav class="plate-links sh-nav" aria-label="Admin sections">
           <a href="index.html">Overview</a>
           <a href="materials.html">Materials</a>
           <a href="users.html" aria-current="page">Users</a>
@@ -33,7 +34,7 @@
           <a href="activity.html" data-role="owner" hidden>Activity</a>
           <button type="button" class="plate-btn plate-btn--logout" id="logout-btn">Sign out</button>
         </nav>
-        <nav id="menu-panel" class="menu-panel" hidden aria-label="Admin sections">
+        <nav id="menu-panel" class="menu-panel sh-sheet" hidden aria-label="Admin sections">
           <a href="index.html" class="menu-item">Overview</a>
           <a href="materials.html" class="menu-item">Materials</a>
           <a href="users.html" class="menu-item" aria-current="page">Users</a>
@@ -48,24 +49,23 @@
     </header>
 
     <main>
-
-      <section class="lp-stats" aria-label="Account stats">
-        <div class="container lp-stats__inner">
-          <div class="lp-stats__cell">
-            <p class="lp-stats__value" id="stat-total">0</p>
-            <p class="lp-stats__label">Accounts on file</p>
+      <section class="us-stats" aria-label="Account stats">
+        <div class="container us-stats__inner">
+          <div class="us-stats__cell">
+            <p class="us-stats__value" id="stat-total">0</p>
+            <p class="us-stats__label">Accounts on file</p>
           </div>
-          <div class="lp-stats__cell">
-            <p class="lp-stats__value" id="stat-students">0</p>
-            <p class="lp-stats__label">Students</p>
+          <div class="us-stats__cell">
+            <p class="us-stats__value" id="stat-students">0</p>
+            <p class="us-stats__label">Students</p>
           </div>
-          <div class="lp-stats__cell">
-            <p class="lp-stats__value" id="stat-staff">0</p>
-            <p class="lp-stats__label">Staff</p>
+          <div class="us-stats__cell">
+            <p class="us-stats__value" id="stat-staff">0</p>
+            <p class="us-stats__label">Staff</p>
           </div>
-          <div class="lp-stats__cell">
-            <p class="lp-stats__value" id="stat-week">0</p>
-            <p class="lp-stats__label">Joined this week</p>
+          <div class="us-stats__cell">
+            <p class="us-stats__value" id="stat-week">0</p>
+            <p class="us-stats__label">Joined this week</p>
           </div>
         </div>
       </section>
@@ -85,7 +85,7 @@
             <span class="results-count" id="results-count">0 records</span>
           </div>
 
-          <div class="control-bar" role="search">
+          <div class="us-toolbar" role="search">
             <div class="field field-search">
               <label class="field-label" for="search">Search</label>
               <input id="search" class="field-input" type="search" placeholder="Name or matric number" autocomplete="off" />
@@ -158,6 +158,7 @@
     <script src="js/pulse.js"></script>
     <script src="js/modal.js"></script>
     <script src="js/moderation.js"></script>
-  <script src="js/users.js"></script>
+    <script src="js/shell.js"></script>
+    <script src="js/users.js"></script>
   </body>
 </html>
