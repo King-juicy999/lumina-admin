@@ -1,0 +1,199 @@
+.us-stats {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .us-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.us-toolbar {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.us-toolbar .field {
+  flex: 1 1 180px;
+  min-width: 140px;
+}
+
+.us-toolbar .field-search {
+  flex: 2 1 200px;
+}
+
+#records {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  #records {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.resource-card > .avatar {
+  align-self: center;
+}
+
+.resource-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.resource-card__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.resource-card__ref {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-record);
+  font-size: 0.75rem;
+}
+
+.resource-card__meta {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-record);
+  font-size: 0.7rem;
+}
+
+.resource-card__pill-wrap {
+  margin-top: 0.5rem;
+}
+
+.pill {
+  display: inline-block;
+  padding: 0.15rem 0.4rem;
+  font-family: var(--font-record);
+  font-size: 0.6rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.pill--super {
+  background: color-mix(in srgb, var(--stamp) 15%, var(--record));
+  color: var(--stamp-deep);
+  border: 1px solid color-mix(in srgb, var(--stamp) 40%, var(--ledger));
+}
+
+.pill--staff {
+  background: color-mix(in srgb, var(--stamp) 8%, var(--record));
+  color: var(--stamp-deep);
+  border: 1px solid color-mix(in srgb, var(--stamp) 40%, var(--ledger));
+}
+
+.pill--suspended {
+  background: var(--filing-red);
+  color: var(--paper);
+  border: 1px solid var(--filing-red);
+}
+
+.resource-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.record-action {
+  flex: 1 1 auto;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .resource-card__foot {
+    flex-direction: column;
+  }
+
+  .record-action {
+    width: 100%;
+  }
+}
+
+.staff-roster__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.staff-roster__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0.8rem;
+  background: var(--record);
+  border-radius: 4px;
+}
+
+.staff-roster__name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.staff-roster__ref {
+  color: var(--ink-soft);
+  font-family: var(--font-record);
+  font-size: 0.7rem;
+}
+
+.sh-app .sh-side .sh-brand {
+  margin-bottom: 1.5rem;
+}
+
+.sh-side .sh-brand__name {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.sh-brand--mobile {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .sh-brand--mobile {
+    display: flex;
+  }
+
+  .sh-app .sh-side {
+    display: none;
+  }
+
+  #sh-tabs {
+    display: grid;
+  }
+}
+
+@media (min-width: 901px) {
+  .sh-app .sh-side .sh-brand--mobile {
+    display: none;
+  }
+
+  .sh-app .sh-side {
+    display: flex;
+  }
+
+  #sh-tabs {
+    display: none;
+  }
+}

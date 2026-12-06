@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Lumina Admin | Polls</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Fragment+Mono&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/shell.css" />
+    <link rel="stylesheet" href="css/polls-admin.css" />
+    <link rel="stylesheet" href="css/install.css" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#27567b" />
+    <link rel="apple-touch-icon" href="assets/icons/admin-192.png" />
+    <script src="js/guard.js"></script>
+  </head>
+  <body data-page="polls">
+    <main>
+      <div class="pa-page">
+        <header class="pa-intro">
+          <h1 class="sh-title">Polls</h1>
+          <p class="pa-intro__text">Ask students one question, or send a notice they can acknowledge. Votes stay anonymous, so you see counts only and never who chose what.</p>
+        </header>
+
+        <section class="pa-section" aria-labelledby="composer-heading">
+          <div class="pa-section__head">
+            <h2 class="pa-section__title" id="composer-heading">Compose</h2>
+            <p class="pa-section__hint pa-editing" id="editing-label" hidden></p>
+            <button type="button" class="sh-btn sh-btn--ghost pa-cancel-edit" id="cancel-edit" hidden>Cancel edit</button>
+          </div>
+
+          <form class="pa-form" id="composer-form" novalidate>
+            <fieldset class="pa-field pa-field--switch">
+              <legend class="sh-field__label">Send as</legend>
+              <div class="pa-switch">
+                <input class="pa-switch__input" type="radio" name="composer-kind" id="kind-poll" value="poll" checked />
+                <label class="pa-switch__label" for="kind-poll">Poll</label>
+                <input class="pa-switch__input" type="radio" name="composer-kind" id="kind-message" value="message" />
+                <label class="pa-switch__label" for="kind-message">Message</label>
+              </div>
+            </fieldset>
+
+            <div class="pa-field">
+              <label class="sh-field__label" for="posted-as">Posted as</label>
+              <input class="sh-field__input" id="posted-as" type="text" maxlength="60" value="Lumina" autocomplete="off" />
+            </div>
+
+            <div class="pa-field">
+              <label class="sh-field__label" for="poll-title">Title</label>
+              <input class="sh-field__input" id="poll-title" type="text" maxlength="120" placeholder="What should students decide?" autocomplete="off" />
+              <p class="pa-counter" id="title-count">0 / 120</p>
+            </div>
+
+            <div class="pa-field">
+              <label class="sh-field__label" for="poll-body">Body</label>
+              <textarea class="sh-field__textarea" id="poll-body" maxlength="1000" rows="4" placeholder="Add context or details. This is optional for a poll."></textarea>
+              <p class="pa-counter" id="body-count">0 / 1000</p>
+            </div>
+
+            <div class="pa-field" id="options-field">
+              <span class="sh-field__label">Options</span>
+              <div class="pa-options" id="option-list"></div>
+              <button type="button" class="sh-btn sh-btn--ghost pa-add-option" id="add-option">Add option</button>
+              <p class="pa-form__note">Add 2 to 6 options. Every label must be different.</p>
+            </div>
+
+            <div class="pa-field">
+              <label class="sh-field__label" for="closes-preset">Closes</label>
+              <select class="sh-field__select" id="closes-preset">
+                <option value="none">No closing time</option>
+                <option value="1">After 1 day</option>
+                <option value="3">After 3 days</option>
+                <option value="7">After 7 days</option>
+                <option value="custom">Custom date and time</option>
+              </select>
+              <div class="pa-custom-close" id="custom-close-wrap" hidden>
+                <input class="sh-field__input" id="custom-close" type="datetime-local" aria-label="Closing date and time" />
+              </div>
+            </div>
+
+            <p class="pa-form__note">Students see the counts only after they respond. You see counts only, never who voted.</p>
+            <p class="pa-form__warn" id="live-warning" hidden>Close the live poll before publishing another one.</p>
+
+            <div class="pa-form__actions">
+              <button type="button" class="sh-btn sh-btn--ghost" id="save-draft">Save as draft</button>
+              <button type="button" class="sh-btn" id="publish">Publish to students</button>
+            </div>
+          </form>
+        </section>
+
+        <div class="error-state" id="polls-error" hidden>
+          <span>Polls could not be loaded.</span>
+          <button type="button" class="error-state__retry" id="polls-retry">Try again</button>
+        </div>
+
+        <section class="pa-section" aria-labelledby="live-heading">
+          <div class="pa-section__head">
+            <h2 class="pa-section__title" id="live-heading">Live now</h2>
+            <p class="pa-section__hint">Refreshes while this tab is open</p>
+          </div>
+          <div class="pa-skeleton-stack" id="live-skeleton" aria-hidden="true">
+            <div class="sh-skeleton pa-skeleton-card"></div>
+          </div>
+          <div class="pa-list" id="live-list"></div>
+          <div class="sh-empty" id="live-empty" hidden>
+            <p>Nothing is live right now.</p>
+            <p>Publish a poll or a message to send it to students.</p>
+          </div>
+        </section>
+
+        <section class="pa-section" aria-labelledby="drafts-heading">
+          <div class="pa-section__head">
+            <h2 class="pa-section__title" id="drafts-heading">Drafts</h2>
+            <p class="pa-section__hint">Saved, not sent yet</p>
+          </div>
+          <div class="pa-skeleton-stack" id="drafts-skeleton" aria-hidden="true">
+            <div class="sh-skeleton pa-skeleton-card"></div>
+            <div class="sh-skeleton pa-skeleton-card"></div>
+          </div>
+          <div class="pa-list" id="drafts-list"></div>
+          <div class="sh-empty" id="drafts-empty" hidden>
+            <p>No drafts yet.</p>
+            <p>Anything you save without publishing lands here.</p>
+          </div>
+        </section>
+
+        <section class="pa-section" aria-labelledby="closed-heading">
+          <div class="pa-section__head">
+            <h2 class="pa-section__title" id="closed-heading">Closed polls</h2>
+            <p class="pa-section__hint">Final counts and outcomes</p>
+          </div>
+          <div class="pa-skeleton-stack" id="closed-skeleton" aria-hidden="true">
+            <div class="sh-skeleton pa-skeleton-card"></div>
+            <div class="sh-skeleton pa-skeleton-card"></div>
+          </div>
+          <div class="pa-list" id="closed-list"></div>
+          <div class="sh-empty" id="closed-empty" hidden>
+            <p>No closed polls yet.</p>
+            <p>Polls move here after they close.</p>
+          </div>
+        </section>
+      </div>
+      <p class="notice" id="notice" role="status" aria-live="polite"></p>
+    </main>
+    <script src="js/config.js"></script>
+    <script src="js/wake.js"></script>
+    <script src="js/hierarchy.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/shell.js"></script>
+    <script src="js/pulse.js"></script>
+    <script src="js/modal.js"></script>
+    <script src="js/polls-admin.js"></script>
+    <script src="js/install.js"></script>
+  </body>
+</html>

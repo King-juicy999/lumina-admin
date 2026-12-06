@@ -1,0 +1,122 @@
+.pwa-install-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1rem;
+  background: var(--paper);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: 0 -2px 10px -2px rgba(32, 48, 63, 0.2);
+  z-index: 500;
+  transform: translateY(100%);
+  opacity: 0;
+  transition: transform 220ms var(--ease), opacity 220ms var(--ease);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.pwa-install-banner.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.pwa-install-btn,
+.pwa-snooze-btn,
+.pwa-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 3px;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms var(--ease), color 180ms var(--ease);
+  min-height: 2.75rem;
+}
+
+.pwa-install-btn {
+  background: var(--stamp);
+  color: #fffef8;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pwa-install-btn:hover {
+    background: var(--stamp-deep);
+  }
+}
+
+.pwa-snooze-btn {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid var(--ledger);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pwa-snooze-btn:hover {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    border-color: var(--ink-soft);
+    color: var(--ink);
+  }
+}
+
+.pwa-close-btn {
+  background: transparent;
+  color: var(--ink-soft);
+  border: none;
+  padding: 0.5rem;
+  font-size: 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pwa-close-btn:hover {
+    color: var(--stamp);
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+}
+
+.pwa-ios-install-info {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  text-align: center;
+  z-index: 500;
+  box-shadow: 0 -2px 10px -2px rgba(32, 48, 63, 0.2);
+}
+
+@media (min-width: 900px) {
+  .pwa-install-banner {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100%);
+    max-width: 400px;
+    width: auto;
+    border-radius: 8px;
+  }
+
+  .pwa-install-banner.show {
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-install-banner,
+  .pwa-ios-install-info {
+    transition: none;
+  }
+}

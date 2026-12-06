@@ -29,7 +29,9 @@ const elements = {
   statStaff: document.getElementById('stat-staff'),
   statWeek: document.getElementById('stat-week'),
   staffRoster: document.getElementById('staff-roster'),
-  staffList: document.getElementById('staff-roster-list')
+  staffList: document.getElementById('staff-roster-list'),
+  menuToggle: document.getElementById('menu-toggle'),
+  menuDot: document.getElementById('menu-dot')
 };
 
 function makeElement(tag, className, text) {
@@ -298,7 +300,7 @@ function actionButton(label, action, user) {
 
 function buildRecord(user) {
   const isExpanded = expanded.has(user.id);
-  const card = makeElement('article', 'resource-card resource-card--person');
+  const card = makeElement('article', 'sh-card resource-card resource-card--person');
   card.appendChild(makeElement('span', 'avatar', initials(user.full_name)));
   card.appendChild(buildBody(user, isExpanded));
   card.appendChild(buildFoot(user, isExpanded));

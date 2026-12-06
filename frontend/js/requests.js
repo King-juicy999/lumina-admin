@@ -8,7 +8,9 @@ const requestElements = {
   records: document.getElementById('records'),
   count: document.getElementById('results-count'),
   empty: document.getElementById('empty-state'),
-  logout: document.getElementById('logout-btn')
+  logout: document.getElementById('logout-btn'),
+  menuToggle: document.getElementById('menu-toggle'),
+  menuDot: document.getElementById('menu-dot')
 };
 
 function makeElement(tag, className, text) {
@@ -64,7 +66,7 @@ function runAction(url, body) {
     other: 'That action did not go through.'
   };
   return new Promise((resolve) => {
-    const btn = document.querySelector('.action-modal__foot .plate-btn:not(.plate-btn--ghost)');
+    const btn = document.querySelector('.action-modal__foot .sh-btn:not(.sh-btn--ghost)');
     const confirmText = btn ? btn.textContent : 'Confirm';
     if (btn) {
       btn.disabled = true;
@@ -118,7 +120,7 @@ async function decideRequest(entry, decision) {
 }
 
 function buildRequestCard(entry) {
-  const card = makeElement('article', 'resource-card');
+  const card = makeElement('article', 'sh-card resource-card');
   const avatar = makeElement('span', 'avatar', initials(entry.target.full_name));
   card.appendChild(avatar);
 
@@ -135,12 +137,12 @@ function buildRequestCard(entry) {
   card.appendChild(body);
 
   const foot = makeElement('div', 'resource-card__foot');
-  const approve = makeElement('button', 'record-action record-action--approve', 'Approve ban');
+  const approve = makeElement('button', 'sh-btn record-action record-action--approve', 'Approve ban');
   approve.type = 'button';
   approve.dataset.action = 'approve';
   approve.dataset.id = String(entry.id);
   foot.appendChild(approve);
-  const deny = makeElement('button', 'record-action record-action--deny', 'Deny');
+  const deny = makeElement('button', 'sh-btn sh-btn--ghost record-action record-action--deny', 'Deny');
   deny.type = 'button';
   deny.dataset.action = 'deny';
   deny.dataset.id = String(entry.id);
