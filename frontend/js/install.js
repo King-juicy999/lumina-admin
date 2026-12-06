@@ -150,3 +150,9 @@ window.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(iosInstallInfo);
   }
 });
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

@@ -1,8 +1,9 @@
-const CACHE_NAME = 'lumina-admin-v1';
+const CACHE_NAME = 'lumina-admin-v2';
 const PRECACHE_URLS = [
   '/offline.html',
   '/css/style.css',
-  '/css/install.css'
+  '/css/install.css',
+  '/manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
