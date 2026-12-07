@@ -1,4 +1,4 @@
-const OWNER_POLLS_URL = `${API}/polls/owner/`;
+const OWNER_POLLS_URL = `${API}/accounts/polls/owner/`;
 const POLL_REFRESH_MS = 20000;
 const DAY_MS = 86400000;
 
