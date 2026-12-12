@@ -888,3 +888,14 @@
     transform: none;
   }
 }
+
+.colophon nav {
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+}
+
+@media (max-width: 899px) {
+  .colophon {
+    padding-bottom: calc(5.4rem + env(safe-area-inset-bottom, 0px));
+  }
+}
