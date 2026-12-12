@@ -25,9 +25,13 @@ const elements = {
   emptyReset: document.getElementById('empty-reset'),
   logout: document.getElementById('logout-btn'),
   statTotal: document.getElementById('stat-total'),
+  statTotalValue: document.getElementById('stat-total-value'),
   statStudents: document.getElementById('stat-students'),
+  statStudentsValue: document.getElementById('stat-students-value'),
   statStaff: document.getElementById('stat-staff'),
+  statStaffValue: document.getElementById('stat-staff-value'),
   statWeek: document.getElementById('stat-week'),
+  statWeekValue: document.getElementById('stat-week-value'),
   staffRoster: document.getElementById('staff-roster'),
   staffList: document.getElementById('staff-roster-list'),
   menuToggle: document.getElementById('menu-toggle'),
@@ -126,8 +130,19 @@ function renderStaffRoster(staff) {
   elements.staffList.replaceChildren(
     ...staff.map((user) => {
       const item = makeElement('li', 'staff-roster__item');
-      item.appendChild(makeElement('strong', 'staff-roster__name', user.full_name));
-      item.appendChild(makeElement('span', 'staff-roster__ref', user.matric_number));
+      const avatar = makeElement('span', 'staff-roster__avatar', initials(user.full_name));
+      avatar.dataset.tint = avatarTint(user.matric_number);
+      const nameAndRef = makeElement('span', 'staff-roster__info');
+      const name = makeElement('span', 'staff-roster__name', user.full_name);
+      const refChip = makeElement('span', 'staff-roster__ref-chip');
+      const refLabel = makeElement('span', 'staff-roster__ref-label', 'MAT');
+      const refValue = makeElement('span', 'staff-roster__ref-value', user.matric_number);
+      refChip.appendChild(refLabel);
+      refChip.appendChild(refValue);
+      nameAndRef.appendChild(name);
+      nameAndRef.appendChild(refChip);
+      item.appendChild(avatar);
+      item.appendChild(nameAndRef);
       return item;
     })
   );
@@ -136,10 +151,10 @@ function renderStaffRoster(staff) {
 
 function renderStats() {
   const staff = users.filter((user) => user.is_staff);
-  elements.statTotal.textContent = users.length;
-  elements.statStudents.textContent = users.length - staff.length;
-  elements.statStaff.textContent = staff.length;
-  elements.statWeek.textContent = users.filter(joinedThisWeek).length;
+  if (elements.statTotalValue) elements.statTotalValue.textContent = users.length;
+  if (elements.statStudentsValue) elements.statStudentsValue.textContent = users.length - staff.length;
+  if (elements.statStaffValue) elements.statStaffValue.textContent = staff.length;
+  if (elements.statWeekValue) elements.statWeekValue.textContent = users.filter(joinedThisWeek).length;
   renderStaffRoster(staff);
 }
 
@@ -264,12 +279,18 @@ function buildFoot(user, isExpanded) {
 
   const profile = window.profileData || {};
   if (profile.is_owner && !user.is_owner && user.id !== profile.id) {
-    foot.appendChild(actionButton('Reset password', 'password', user));
+    const pwBtn = actionButton('Reset password', 'password', user);
+    pwBtn.classList.add('record-action--ghost');
+    foot.appendChild(pwBtn);
   }
 
   const suspended = user.status === 'suspended';
-  foot.appendChild(actionButton(suspended ? 'Lift suspension' : 'Suspend', suspended ? 'unsuspend' : 'suspend', user));
-  foot.appendChild(actionButton(isSuperAdmin() ? 'Ban' : 'Request ban', isSuperAdmin() ? 'ban' : 'ban-requests', user));
+  const suspendBtn = actionButton(suspended ? 'Lift suspension' : 'Suspend', suspended ? 'unsuspend' : 'suspend', user);
+  suspendBtn.classList.add('record-action--main');
+  foot.appendChild(suspendBtn);
+  const banBtn = actionButton(isSuperAdmin() ? 'Ban' : 'Request ban', isSuperAdmin() ? 'ban' : 'ban-requests', user);
+  banBtn.classList.add('record-action--ban');
+  foot.appendChild(banBtn);
   return foot;
 }
 
@@ -282,17 +303,25 @@ function buildAdminFoot(foot, user) {
   const suspended = user.status === 'suspended';
   if (profile.is_owner) {
     if (!user.is_owner && user.id !== profile.id) {
-      foot.appendChild(actionButton('Reset password', 'password', user));
+      const pwBtn = actionButton('Reset password', 'password', user);
+      pwBtn.classList.add('record-action--ghost');
+      foot.appendChild(pwBtn);
     }
-    foot.appendChild(actionButton(suspended ? 'Lift suspension' : 'Suspend', suspended ? 'unsuspend' : 'suspend', user));
-    foot.appendChild(actionButton('Ban', 'ban', user));
+    const suspendBtn = actionButton(suspended ? 'Lift suspension' : 'Suspend', suspended ? 'unsuspend' : 'suspend', user);
+    suspendBtn.classList.add('record-action--main');
+    foot.appendChild(suspendBtn);
+    const banBtn = actionButton('Ban', 'ban', user);
+    banBtn.classList.add('record-action--ban');
+    foot.appendChild(banBtn);
     return foot;
   }
 
   if (suspended && user.suspended_by !== profile.id) {
     return foot;
   }
-  foot.appendChild(actionButton(suspended ? 'Lift suspension' : 'Suspend', suspended ? 'unsuspend' : 'suspend', user));
+  const suspendBtn = actionButton(suspended ? 'Lift suspension' : 'Suspend', suspended ? 'unsuspend' : 'suspend', user);
+  suspendBtn.classList.add('record-action--main');
+  foot.appendChild(suspendBtn);
   return foot;
 }
 
