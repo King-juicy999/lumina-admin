@@ -280,7 +280,7 @@ function buildFoot(user, isExpanded) {
   const profile = window.profileData || {};
   if (profile.is_owner && !user.is_owner && user.id !== profile.id) {
     const pwBtn = actionButton('Reset password', 'password', user);
-    pwBtn.classList.add('record-action--ghost');
+    pwBtn.classList.add('record-action--password');
     foot.appendChild(pwBtn);
   }
 
@@ -304,7 +304,7 @@ function buildAdminFoot(foot, user) {
   if (profile.is_owner) {
     if (!user.is_owner && user.id !== profile.id) {
       const pwBtn = actionButton('Reset password', 'password', user);
-      pwBtn.classList.add('record-action--ghost');
+      pwBtn.classList.add('record-action--password');
       foot.appendChild(pwBtn);
     }
     const suspendBtn = actionButton(suspended ? 'Lift suspension' : 'Suspend', suspended ? 'unsuspend' : 'suspend', user);
