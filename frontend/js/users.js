@@ -62,6 +62,12 @@ function initials(name) {
     .join('');
 }
 
+function avatarTint(matricNumber) {
+  if (!matricNumber) return 0;
+  const hash = matricNumber.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  return hash % 6;
+}
+
 function populateSelect(select, values, firstLabel, names) {
   const first = makeElement('option', '', firstLabel);
   first.value = 'all';
@@ -301,9 +307,14 @@ function actionButton(label, action, user) {
 function buildRecord(user) {
   const isExpanded = expanded.has(user.id);
   const card = makeElement('article', 'sh-card resource-card resource-card--person');
-  card.appendChild(makeElement('span', 'avatar', initials(user.full_name)));
+
+  const avatar = makeElement('span', 'avatar', initials(user.full_name));
+  avatar.dataset.tint = avatarTint(user.matric_number);
+  card.appendChild(avatar);
+
   card.appendChild(buildBody(user, isExpanded));
   card.appendChild(buildFoot(user, isExpanded));
+
   return card;
 }
 
