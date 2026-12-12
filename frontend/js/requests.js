@@ -41,6 +41,22 @@ function initials(name) {
     .join('');
 }
 
+function avatarTint(matricNumber) {
+  const tints = [
+    '#f6c6c2',
+    '#cdeccf',
+    '#cfd6f7',
+    '#f5dfb5',
+    '#e5d3f5',
+    '#c9ebf0'
+  ];
+  let hash = 0;
+  for (let i = 0; i < matricNumber.length; i++) {
+    hash = (hash * 31 + matricNumber.charCodeAt(i)) % tints.length;
+  }
+  return tints[Math.abs(hash)];
+}
+
 function populateRequestList(requests) {
   const signature = JSON.stringify(requests);
   if (signature === lastRequestSignature) {
@@ -49,7 +65,7 @@ function populateRequestList(requests) {
   lastRequestSignature = signature;
   requestElements.records.replaceChildren(...requests.map(buildRequestCard));
   const total = requests.length;
-  requestElements.count.textContent = `${total} ${total === 1 ? 'request' : 'requests'}`;
+  requestElements.count.textContent = `${total} waiting`;
   requestElements.empty.hidden = total > 0;
 }
 
@@ -120,34 +136,66 @@ async function decideRequest(entry, decision) {
 }
 
 function buildRequestCard(entry) {
-  const card = makeElement('article', 'sh-card resource-card');
-  const avatar = makeElement('span', 'avatar', initials(entry.target.full_name));
-  card.appendChild(avatar);
+  const card = makeElement('article', 'request-card');
 
-  const body = makeElement('div', 'resource-card__body');
-  body.appendChild(makeElement('h3', 'resource-card__title', entry.target.full_name));
-  body.appendChild(makeElement('p', 'resource-card__ref', entry.target.matric_number));
-  body.appendChild(makeElement('p', 'resource-card__meta', `Faculty: ${labelFor(FACULTY_NAMES, entry.target.faculty)}`));
-  body.appendChild(makeElement('p', 'resource-card__meta', `Department: ${labelFor(DEPARTMENT_NAMES, entry.target.department)}`));
-  body.appendChild(makeElement('p', 'resource-card__meta', `Programme: ${labelFor(PROGRAM_NAMES, entry.target.program)}`));
-  body.appendChild(makeElement('p', 'resource-card__meta', `Requested by ${entry.requested_by_name || 'an admin'}`));
-  body.appendChild(makeElement('p', 'resource-card__meta', `Reason: ${entry.reason_label || 'not given'}`));
-  body.appendChild(makeElement('p', 'resource-card__meta', `Requested: ${formatDate(entry.created_at)}`));
-  body.appendChild(makeElement('p', 'resource-card__meta', `Note: ${entry.note || 'none'}`));
-  card.appendChild(body);
+  const header = makeElement('div', 'request-header');
+  const avatar = makeElement('span', 'request-avatar');
+  const tint = avatarTint(entry.target.matric_number);
+  avatar.style.background = tint;
+  avatar.textContent = initials(entry.target.full_name);
 
-  const foot = makeElement('div', 'resource-card__foot');
-  const approve = makeElement('button', 'sh-btn record-action record-action--approve', 'Approve ban');
+  const info = makeElement('div', 'request-info');
+  const name = makeElement('h3', 'request-name', entry.target.full_name);
+  const matric = makeElement('p', 'request-matric', entry.target.matric_number);
+
+  info.append(name, matric);
+  header.appendChild(avatar);
+  header.appendChild(info);
+  card.appendChild(header);
+
+  const details = makeElement('div', 'request-details');
+
+  const requestedBy = makeElement('div', 'detail-row');
+  const label1 = makeElement('span', 'detail-label', 'Requested by');
+  const value1 = makeElement('span', 'detail-value', entry.requested_by_name || 'an admin');
+  requestedBy.append(label1, value1);
+  details.appendChild(requestedBy);
+
+  const reasonRow = makeElement('div', 'detail-row');
+  const label2 = makeElement('span', 'detail-label', 'Reason');
+  const reasonValue = makeElement('span', 'detail-value reason-label', entry.reason_label || 'not given');
+  reasonValue.classList.add('reason-pending');
+  reasonRow.append(label2, reasonValue);
+  details.appendChild(reasonRow);
+
+  const dateRow = makeElement('div', 'detail-row');
+  const label3 = makeElement('span', 'detail-label', 'Date');
+  const value3 = makeElement('span', 'detail-value', formatDate(entry.created_at));
+  dateRow.append(label3, value3);
+  details.appendChild(dateRow);
+
+  const noteRow = makeElement('div', 'detail-row');
+  const label4 = makeElement('span', 'detail-label', 'Note');
+  const value4 = makeElement('span', 'detail-value', entry.note || 'none');
+  noteRow.append(label4, value4);
+  details.appendChild(noteRow);
+
+  card.appendChild(details);
+
+  const actions = makeElement('div', 'request-actions');
+  const approve = makeElement('button', 'btn-approve record-action record-action--approve', 'Approve ban');
   approve.type = 'button';
   approve.dataset.action = 'approve';
   approve.dataset.id = String(entry.id);
-  foot.appendChild(approve);
-  const deny = makeElement('button', 'sh-btn sh-btn--ghost record-action record-action--deny', 'Deny');
+
+  const deny = makeElement('button', 'btn-deny record-action record-action--deny', 'Deny');
   deny.type = 'button';
   deny.dataset.action = 'deny';
   deny.dataset.id = String(entry.id);
-  foot.appendChild(deny);
-  card.appendChild(foot);
+
+  actions.append(approve, deny);
+  card.appendChild(actions);
+
   return card;
 }
 
