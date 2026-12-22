@@ -16,7 +16,9 @@ const DEPARTMENT_NAMES = {
   eng: 'English',
   architecture: 'Architecture',
   pol: 'Political Science',
-  masscomm: 'Mass Communication'
+  masscomm: 'Mass Communication',
+  'law-private': 'Private and Property Law',
+  'law-public': 'Public Law'
 };
 
 const PROGRAM_NAMES = {
@@ -25,12 +27,14 @@ const PROGRAM_NAMES = {
   'prog-ift': 'Information Technology',
   'prog-mth': 'Mathematics',
   'prog-nursing': 'Nursing',
-  'prog-mls': 'Medical Laboratory Science',
+  mls: 'Medical Laboratory Science',
   'prog-ph': 'Public Health',
-  'prog-eng': 'English',
+  eng: 'English',
   'prog-arc': 'Architecture',
   'prog-irs': 'International Relations',
-  'prog-mac': 'Mass Communication'
+  'prog-mac': 'Mass Communication',
+  'prog-law-private': 'Private and Property Law',
+  'prog-law-public': 'Public Law'
 };
 
 const CASCADE = {
@@ -43,17 +47,20 @@ const CASCADE = {
   fbams: {
     departments: {
       nur: ['prog-nursing'],
-      mls: ['prog-mls'],
+      mls: ['mls'],
       ph: ['prog-ph']
     }
   },
   eng: {
     departments: {
-      eng: ['prog-eng']
+      eng: ['eng']
     }
   },
   fol: {
-    departments: {}
+    departments: {
+      'law-private': ['prog-law-private'],
+      'law-public': ['prog-law-public']
+    }
   },
   fes: {
     departments: {
